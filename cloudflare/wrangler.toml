@@ -13,3 +13,12 @@ not_found_handling = "none"
 [[kv_namespaces]]
 binding = "DATA"
 id = "f0e1e890483a4de8879e75fceed53ea3"
+
+# Estado de cada editor (versão atual, histórico, índice das fotos): gravação atômica e leitura sempre atualizada
+[[durable_objects.bindings]]
+name = "ESTADO"
+class_name = "Estado"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Estado"]

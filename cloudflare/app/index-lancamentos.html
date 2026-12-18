@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editor de Lançamentos 3C</title>
+<meta name="claude:search" content="Editor online do catálogo de lançamentos da 3C Automotive. Cria e reordena os produtos novos com foto, categoria, código e aplicação, e gera o PDF. Visual escuro com a marca 3C, parecido com um programa de edição profissional.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* ============ 3C AUTOMOTIVE · identidade visual ============ */
+  @font-face { font-family: 'Kanit3C'; src: local('Kanit'); }
+  :root {
+    --o: #ed6d1d; --o-2: #ff8233; --o-3: #c8550f; --o-soft: rgba(237,109,29,.14); --o-line: rgba(237,109,29,.55);
+    --k0: #09090a; --k1: #0f0f11; --k2: #151518; --k3: #1c1c20; --k4: #24242a; --k5: #2e2e35;
+    --line: rgba(255,255,255,.07); --line-2: rgba(255,255,255,.12);
+    --t1: #f2f2f4; --t2: #c4c4cc; --t3: #8a8a94; --t4: #5d5d66;
+    --ok: #2fd07a; --blue: #3d8bff; --danger: #ff4d4f;
+    --head: 'KanitUI', 'Kanit3C', 'Segoe UI', sans-serif;
+    --ui: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, system-ui, sans-serif;
+    --mono: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+    --skew: -14deg;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 13px/1.45 var(--ui); color: var(--t1); background: var(--k0); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  ::selection { background: rgba(237,109,29,.35); }
+  :focus-visible { outline: 2px solid var(--o); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #34343b; border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #4a4a53; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+
+  /* ---------- botões ---------- */
+  button { cursor: pointer; border: 1px solid var(--line-2); background: var(--k3); color: var(--t1); border-radius: 3px; padding: 6px 12px; min-height: 30px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .14s var(--ease), border-color .14s var(--ease), color .14s, transform .08s; }
+  button:hover { background: var(--k4); border-color: rgba(255,255,255,.2); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .35; cursor: default; transform: none; }
+  /* botão principal: paralelogramo de corrida */
+  button.primary { position: relative; border: 0; background: transparent; color: #fff; font-family: var(--head); font-style: italic; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 7px 18px; isolation: isolate; }
+  button.primary::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--o-2), var(--o) 55%, var(--o-3)); transform: skewX(var(--skew)); border-radius: 2px; z-index: -1; box-shadow: 0 6px 18px -6px rgba(237,109,29,.6), inset 0 1px 0 rgba(255,255,255,.25); transition: filter .14s, box-shadow .14s; }
+  button.primary:hover { background: transparent; }
+  button.primary:hover::before { filter: brightness(1.08); box-shadow: 0 8px 24px -6px rgba(237,109,29,.75), inset 0 1px 0 rgba(255,255,255,.3); }
+  button.dark { position: relative; border: 0; background: transparent; color: #fff; font-family: var(--head); font-style: italic; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; padding: 7px 18px; isolation: isolate; }
+  button.dark::before { content: ''; position: absolute; inset: 0; background: var(--k5); border: 1px solid var(--line-2); transform: skewX(var(--skew)); z-index: -1; border-radius: 2px; }
+  button.dark:hover { background: transparent; }
+  button.dark:hover::before { background: #3a3a42; }
+  button.danger { color: #ff7a7c; }
+  button.danger:hover { background: rgba(255,77,79,.1); border-color: rgba(255,77,79,.45); }
+  .ico { width: 16px; height: 16px; flex: 0 0 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- barra superior ---------- */
+  #top { height: 58px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 0; background: linear-gradient(180deg, #121215, var(--k1)); border-bottom: 1px solid var(--line); position: relative; z-index: 20; }
+  #top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: linear-gradient(90deg, var(--o) 0, var(--o) 32%, transparent 32%, transparent 33%, var(--o) 33%, var(--o) 34%, transparent 34%); opacity: .95; pointer-events: none; }
+  #top .brand { height: 100%; display: flex; align-items: center; gap: 14px; padding: 0 26px 0 18px; margin-right: 8px; position: relative; background: var(--k0); }
+  #top .brand::after { content: ''; position: absolute; right: -14px; top: 0; bottom: 0; width: 28px; background: var(--k0); transform: skewX(var(--skew)); border-right: 3px solid var(--o); }
+  #top .brand img { height: 30px; display: block; position: relative; z-index: 1; }
+  #top .brand .app { position: relative; z-index: 1; font-family: var(--head); font-style: italic; text-transform: uppercase; line-height: 1; border-left: 1px solid var(--line-2); padding-left: 14px; }
+  #top .brand .app small { display: block; font-size: 9.5px; letter-spacing: .22em; color: var(--t3); font-weight: 500; margin-bottom: 3px; }
+  #top .brand .app b { font-size: 15px; letter-spacing: .03em; font-weight: 600; color: #fff; }
+  #top .flag { width: 54px; height: 30px; margin-left: 14px; opacity: .22; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 10px 10px; transform: skewX(var(--skew)); -webkit-mask: linear-gradient(90deg, #000, transparent); }
+  #top .grp { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 4px; background: var(--k0); }
+  #top .grp button { border: 0; background: transparent; min-height: 28px; padding: 4px 10px; color: var(--t2); border-radius: 2px; }
+  #top .grp button:hover:not(:disabled) { background: var(--k4); color: #fff; }
+  #top .sp { flex: 1; }
+  #top .search { position: relative; }
+  #top .search .ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--t3); width: 14px; height: 14px; }
+  #top input[type=search] { width: 280px; height: 34px; padding: 0 12px 0 32px; border-radius: 3px; border: 1px solid var(--line-2); background: var(--k0); color: var(--t1); outline: none; transition: border-color .15s, box-shadow .15s; }
+  #top input[type=search]::placeholder { color: var(--t4); }
+  #top input[type=search]:focus { border-color: var(--o); box-shadow: 0 0 0 3px var(--o-soft); }
+  #top select { height: 34px; border-radius: 3px; border: 1px solid var(--line-2); background: var(--k0); color: var(--t1); padding: 0 8px; font-family: var(--mono); font-size: 12px; }
+  #bOpen:not(.primary) { background: transparent; border-color: var(--line-2); color: var(--t2); }
+  #bOpen:not(.primary):hover { color: #fff; border-color: var(--o-line); }
+
+  #main { position: absolute; top: 61px; bottom: 28px; left: 0; right: 0; display: flex; }
+
+  /* ---------- barra lateral: torre de cronometragem ---------- */
+  #nav { width: 236px; background: var(--k1); border-right: 1px solid var(--line); overflow: auto; padding: 14px 0 20px; }
+  #nav h4 { margin: 0 16px 12px; font-family: var(--head); font-style: italic; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: var(--t3); display: flex; align-items: center; gap: 8px; }
+  #nav h4::before { content: ''; width: 14px; height: 10px; background: conic-gradient(var(--o) 25%, transparent 0 50%, var(--o) 0 75%, transparent 0) 0 0 / 5px 5px; transform: skewX(var(--skew)); }
+  #nav .sec { height: 34px; padding: 0 14px 0 0; margin: 0 10px 2px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--t2); border-radius: 2px; position: relative; transition: background .12s var(--ease), color .12s; }
+  #nav .sec .pos { width: 30px; height: 100%; display: grid; place-items: center; font-family: var(--head); font-style: italic; font-weight: 600; font-size: 12px; color: var(--t3); background: var(--k2); border-right: 1px solid var(--line); clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); }
+  #nav .sec .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; letter-spacing: .01em; }
+  #nav .sec small { color: var(--t4); font-family: var(--mono); font-size: 11px; }
+  #nav .sec:hover { background: var(--k3); color: #fff; }
+  #nav .sec.cur { background: linear-gradient(90deg, rgba(237,109,29,.22), rgba(237,109,29,.04)); color: #fff; }
+  #nav .sec.cur .pos { background: var(--o); color: #fff; border-color: transparent; }
+  #nav .sec.cur small { color: var(--o-2); }
+  #nav .sec.cur::after { content: ''; position: absolute; right: 0; top: 7px; bottom: 7px; width: 3px; background: var(--o); }
+  #nav .addsec { padding: 14px 10px 0; }
+  #nav .addsec button { width: 100%; background: transparent; border-style: dashed; color: var(--t3); }
+  #nav .addsec button:hover { color: #fff; border-color: var(--o-line); background: var(--o-soft); }
+
+  /* ---------- área das páginas ---------- */
+  #view { flex: 1; overflow: auto; position: relative; background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.055) 1px, transparent 0) 0 0 / 22px 22px, #17171a; }
+  #pages { display: flex; flex-direction: column; align-items: center; gap: 34px; padding: 40px 0 110px; }
+  .page { background: #fff; border-radius: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 24px 60px rgba(0,0,0,.55), 0 4px 12px rgba(0,0,0,.4); position: relative; }
+  .page svg { display: block; width: 100%; height: 100%; }
+  .page .plabel { position: absolute; left: -64px; top: 0; width: 52px; height: 22px; line-height: 22px; text-align: center; font-family: var(--head); font-style: italic; font-weight: 600; font-size: 12px; color: var(--t2); background: var(--k3); border-left: 3px solid var(--o); font-variant-numeric: tabular-nums; }
+  .page .plabel::before { content: 'P'; color: var(--o); margin-right: 2px; }
+  .slot { fill: transparent; cursor: pointer; transition: fill .12s var(--ease); }
+  .slot:hover { fill: rgba(237,109,29,.08); }
+  .slot.sel { fill: rgba(237,109,29,.1); stroke: var(--o); stroke-width: 2; }
+  .slot.found { stroke: var(--blue); stroke-width: 2.4; }
+  .slot.empty:hover { fill: rgba(0,0,0,.035); stroke: #a8a8b0; stroke-dasharray: 4 3; stroke-width: 1; }
+  body.inserting .slot { cursor: copy; }
+  body.inserting .slot:hover { fill: rgba(237,109,29,.16); stroke: var(--o); stroke-dasharray: 5 3; stroke-width: 1.6; }
+  .slot.drop { fill: rgba(237,109,29,.2) !important; stroke: var(--o) !important; stroke-width: 2.4 !important; stroke-dasharray: none !important; }
+  .slot.dragsrc { fill: rgba(0,0,0,.2); }
+  .phit { fill: transparent; stroke: var(--blue); stroke-width: .5; stroke-dasharray: 2 1.5; cursor: move; vector-effect: non-scaling-stroke; }
+  .phit:hover { fill: rgba(61,139,255,.08); stroke-width: 1.2; }
+  .phandle { fill: var(--o); stroke: #fff; stroke-width: .7; cursor: nwse-resize; }
+  .phandle.prot { cursor: grab; }
+  .prot-line { stroke: var(--o); stroke-width: .6; pointer-events: none; }
+  body.dragging, body.dragging * { cursor: grabbing !important; user-select: none; }
+  #ghost { position: fixed; pointer-events: none; z-index: 50; width: 132px; background: var(--k2); border: 1px solid var(--o); border-radius: 3px; padding: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.6); display: none; font-family: var(--head); font-style: italic; font-size: 12px; font-weight: 600; text-align: center; color: #fff; }
+  #ghost img { width: 100%; height: 72px; object-fit: contain; background: #fff; border-radius: 2px; margin-bottom: 6px; }
+
+  /* ---------- inspetor (painel direito) ---------- */
+  #panel { width: 380px; background: var(--k1); border-left: 1px solid var(--line); overflow: auto; padding: 0 0 48px; }
+  #panel > * { margin-left: 18px; margin-right: 18px; }
+  #panel > .row:first-child { margin: 0 0 4px !important; padding: 14px 18px; background: var(--k0); border-bottom: 1px solid var(--line); gap: 12px; }
+  #panel h3 { margin-top: 18px; margin-bottom: 14px; font-family: var(--head); font-style: italic; font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: #fff; display: flex; align-items: baseline; gap: 10px; }
+  #panel h3::before { content: ''; align-self: center; width: 4px; height: 18px; background: var(--o); transform: skewX(var(--skew)); }
+  #panel h3 small { font-family: var(--mono); font-style: normal; font-weight: 400; color: var(--t3); font-size: 11px; text-transform: none; letter-spacing: 0; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-family: var(--head); font-style: italic; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; color: var(--t2); }
+  .field label span { font-family: var(--ui); font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--t4); }
+  input[type=text], input[type=number], .field textarea, .field select, #panel select { width: 100%; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 3px; background: var(--k0); color: var(--t1); outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+  input[type=number] { width: auto; font-family: var(--mono); }
+  input::placeholder, textarea::placeholder { color: var(--t4); }
+  input[type=text]:hover, input[type=number]:hover, .field textarea:hover { border-color: rgba(255,255,255,.2); }
+  input[type=text]:focus, input[type=number]:focus, .field textarea:focus, #panel select:focus { border-color: var(--o); box-shadow: 0 0 0 3px var(--o-soft); background: #0b0b0d; }
+  #panel select { width: auto; }
+  select option { background: var(--k2); color: var(--t1); }
+  .field textarea { resize: vertical; min-height: 58px; line-height: 1.45; }
+  .field textarea[rows="1"] { min-height: 38px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > * { flex: 0 0 auto; }
+  .hint { color: var(--t3); font-size: 12px; margin: 4px 0 14px; line-height: 1.55; }
+  .hint b { color: var(--t1); }
+  .box { background: var(--k2); border: 1px solid var(--line); border-radius: 3px; padding: 14px; margin-bottom: 16px; position: relative; }
+  .box::before { content: ''; position: absolute; left: -1px; top: -1px; width: 28px; height: 2px; background: var(--o); }
+  .box h3 { font-size: 14px !important; margin-top: 0 !important; margin-bottom: 12px !important; }
+  #draftPrev { background: #fff; border-radius: 2px; padding: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.5); margin-top: 4px !important; margin-bottom: 18px !important; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .photo { border: 1px solid var(--line-2); border-radius: 3px; padding: 4px; position: relative; cursor: pointer; background: #fff; transition: box-shadow .15s, border-color .15s, transform .15s; }
+  .photo:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,.4); }
+  .photo.on { border-color: var(--o); box-shadow: 0 0 0 2px var(--o); }
+  .photo:last-child:not(:has(img)) { background: transparent; border: 1px dashed var(--line-2); color: var(--o) !important; font-family: var(--head); font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+  .photo:last-child:not(:has(img)):hover { border-color: var(--o); background: var(--o-soft); }
+  .photo img { width: 100%; height: 66px; object-fit: contain; display: block; }
+  .photo .x { position: absolute; top: 4px; right: 4px; border: 0; background: rgba(9,9,10,.75); color: #fff; border-radius: 2px; width: 20px; height: 20px; min-height: 0; padding: 0; line-height: 20px; font-size: 13px; }
+  .photo .x:hover { background: var(--danger); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { width: 48px; height: 48px; border: 1px solid var(--line-2); border-radius: 3px; padding: 5px; cursor: pointer; background: #fff; display: grid; place-items: center; transition: box-shadow .15s, transform .15s, border-color .15s; }
+  .badge:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,.4); }
+  .badge.on { border-color: var(--o); box-shadow: 0 0 0 2px var(--o); }
+  .badge:not(:has(svg)):not(:has(img)) { background: transparent; border-style: dashed; color: var(--o) !important; font-family: var(--head); font-style: italic; text-transform: uppercase; }
+  .badge svg { width: 34px; height: 34px; display: block; }
+  .slider { display: grid; grid-template-columns: 76px 1fr 40px; gap: 10px; align-items: center; margin: 7px 0; font-size: 12px; color: var(--t2); }
+  .slider span:last-child { text-align: right; font-family: var(--mono); color: var(--t3); font-size: 11px; }
+  input[type=range] { accent-color: var(--o); }
+  .banner { background: linear-gradient(90deg, rgba(237,109,29,.2), rgba(237,109,29,.06)); border-left: 3px solid var(--o); color: var(--t1); padding: 12px 14px; border-radius: 2px; margin-bottom: 14px; line-height: 1.5; }
+  .kbd { font-family: var(--mono); font-size: 10.5px; color: var(--t2); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: var(--k3); }
+
+  /* ---------- barra de status (telemetria) ---------- */
+  #statusbar { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: var(--k0); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 18px; padding: 0 14px; font-family: var(--mono); font-size: 11px; color: var(--t3); }
+  #statusbar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px rgba(47,208,122,.7); }
+  body.dirty #statusbar .dot { background: var(--o); box-shadow: 0 0 8px rgba(237,109,29,.8); animation: pulse 1.6s infinite; }
+  #statusbar .lbl { font-family: var(--head); font-style: italic; letter-spacing: .14em; text-transform: uppercase; color: var(--t4); }
+  #statusbar .sp { flex: 1; }
+  #statusbar .stripe { width: 90px; height: 10px; background: repeating-linear-gradient(-60deg, var(--o) 0 4px, transparent 4px 8px); opacity: .5; }
+  #status { color: var(--t2); }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  /* ---------- boas-vindas, progresso, avisos, janelas ---------- */
+  #welcome { max-width: 680px; margin: 90px auto; background: var(--k1); border: 1px solid var(--line); border-radius: 3px; padding: 40px 44px; box-shadow: 0 30px 80px rgba(0,0,0,.5); position: relative; overflow: hidden; }
+  #welcome::before { content: ''; position: absolute; right: -30px; top: -10px; width: 200px; height: 120px; background: conic-gradient(rgba(255,255,255,.08) 25%, transparent 0 50%, rgba(255,255,255,.08) 0 75%, transparent 0) 0 0 / 20px 20px; transform: skewX(var(--skew)); -webkit-mask: linear-gradient(225deg, #000, transparent 70%); }
+  #welcome h1 { margin: 0 0 12px; font-family: var(--head); font-style: italic; font-weight: 600; font-size: 30px; text-transform: uppercase; letter-spacing: .01em; }
+  #welcome h1 span { color: var(--o); }
+  #welcome p, #welcome li { color: var(--t2); }
+  #welcome ol { padding-left: 20px; line-height: 1.7; }
+  #welcome code { font-family: var(--mono); background: var(--k3); padding: 1px 5px; border-radius: 2px; color: var(--o-2); }
+  #progress { position: fixed; left: 50%; top: 92px; transform: translateX(-50%); background: rgba(21,21,24,.96); border: 1px solid var(--line-2); border-left: 3px solid var(--o); border-radius: 3px; padding: 16px 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6); z-index: 60; display: none; flex-direction: column; min-width: 380px; font-family: var(--head); font-style: italic; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+  #progress .bar { height: 6px; background: var(--k4); overflow: hidden; margin-top: 12px; transform: skewX(var(--skew)); }
+  #progress .bar div { height: 100%; width: 0; background: repeating-linear-gradient(-60deg, var(--o) 0 10px, var(--o-2) 10px 20px); transition: width .2s var(--ease); }
+  #progress.busy .bar div { width: 35% !important; animation: indet 1.2s var(--ease) infinite; }
+  @keyframes indet { from { transform: translateX(-110%); } to { transform: translateX(300%); } }
+  #toast { position: fixed; bottom: 46px; left: 50%; transform: translateX(-50%); background: rgba(21,21,24,.97); border: 1px solid var(--line-2); border-left: 3px solid var(--o); color: var(--t1); padding: 12px 18px; border-radius: 3px; z-index: 70; display: none; box-shadow: 0 24px 60px rgba(0,0,0,.6); font-weight: 500; max-width: 70vw; }
+  .mbg { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(3px); z-index: 99999; display: flex; align-items: center; justify-content: center; }
+  .mbox { background: var(--k2); border: 1px solid var(--line-2); border-top: 3px solid var(--o); border-radius: 3px; padding: 22px 24px; min-width: 380px; max-width: 520px; box-shadow: 0 40px 100px rgba(0,0,0,.7); }
+  .mbox .msg { margin-bottom: 16px; white-space: pre-wrap; font-size: 14px; line-height: 1.5; color: var(--t1); }
+  .mbox input { width: 100%; margin-bottom: 16px; }
+  .mbox .acts { display: flex; gap: 10px; justify-content: flex-end; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="brand"><img src="lib/logo_3c_dark.svg" alt="3C Automotive"><div class="app"><small>Editor</small><b id="brandName">Catálogo</b></div><div class="flag"></div></div>
+  <button id="bOpen" class="primary"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg><span>Abrir pasta</span></button>
+  <div class="grp">
+    <button id="bSave" disabled title="Salvar (Ctrl+S)"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h8V3"/><path d="M8 21v-7h8v7"/></svg><span>Salvar</span></button>
+    <button id="bUndo" disabled title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="bRedo" disabled title="Refazer (Ctrl+Y)" aria-label="Refazer"><svg class="ico" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+  </div>
+  <div class="sp"></div>
+  <div class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="search" placeholder="Buscar código ou aplicação" aria-label="Buscar" disabled></div>
+  <select id="zoom" title="Zoom" aria-label="Zoom">
+    <option value="0.8">80%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.6">160%</option><option value="2">200%</option>
+  </select>
+  <button id="bPdf" class="primary" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg><span>Gerar PDF</span></button>
+</div>
+<div id="main">
+  <div id="nav"><h4>Linhas</h4><div id="secs"></div></div>
+  <div id="view">
+    <div id="welcome">
+      <h1>Editor de <span>Catálogo</span></h1>
+      <p>Para começar, clique em <b>Abrir pasta do catálogo</b> e escolha a pasta <b>Catalogo_3C</b> (a que tem o arquivo <code>catalog.json</code>). O navegador vai pedir permissão para ler e salvar nessa pasta.</p>
+      <ol>
+        <li><b>Criar item:</b> preencha os campos à direita e clique em <b>Posicionar no catálogo</b>. Depois clique no retângulo onde ele deve entrar: ele assume aquele lugar e os outros andam uma casa.</li>
+        <li><b>Reorganizar:</b> segure o clique num retângulo, arraste e solte em outro lugar. Os outros se ajustam sozinhos, inclusive passando de uma página para outra.</li>
+        <li><b>Editar:</b> clique num retângulo para ver e mudar os campos dele.</li>
+        <li><b>Gerar PDF:</b> sai vetorial, com as fotos originais intactas, e é salvo na pasta <code>PDF</code>.</li>
+      </ol>
+      <p class="hint">Funciona no Google Chrome ou no Microsoft Edge (computador).</p>
+    </div>
+    <div id="pages"></div>
+  </div>
+  <div id="panel"></div>
+</div>
+<div id="statusbar"><span class="dot"></span><span id="status"></span><span class="sp"></span><span class="lbl">3C Automotive</span><span class="stripe"></span></div>
+<div id="ghost"></div>
+<div id="progress"><div id="progTxt">Gerando PDF…</div><div class="bar"><div id="progBar"></div></div></div>
+<div id="toast"></div>
+<svg id="defs" width="0" height="0" style="position:absolute"><defs id="symdefs"></defs></svg>
+<script src="lib/fonts.js"></script>
+<script>try{document.fonts.add(new FontFace("KanitUI",Uint8Array.from(atob(window.KANIT3C_B64),c=>c.charCodeAt(0)).buffer));}catch(e){}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script src="desk-web.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

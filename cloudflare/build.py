@@ -19,18 +19,29 @@ CDN = {
  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js': '/lib/pdfjs.worker.min.js',
  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.bundle.min.mjs': '/lib/ort.bundle.min.mjs',
 }
+import hashlib
+VER = hashlib.sha256(b''.join(open(os.path.join(HERE, p), 'rb').read() for p in ['desk-web.js', 'app/app.js', 'app/engine.js', 'app/index-catalogo.html', 'app/index-lancamentos.html'])).hexdigest()[:10]
 def sub(s):
     for a, b in CDN.items(): s = s.replace(a, b)
     return s
+APPSRC = os.path.join(HERE, 'app')   # código dos editores: fica no repositório (fonte única)
 for app in ['catalogo', 'lancamentos']:
     o = f'{OUT}/{app}'
-    shutil.copytree(f'{W}/{app}', o)
+    os.makedirs(o + '/data')
+    # dados originais (catálogo de partida e pacotes de fotos): vêm de web_editores.tgz
+    for f in ['catalog.json', 'packs.json']: shutil.copy(f'{W}/{app}/data/{f}', f'{o}/data/')
+    for f in ['app.js', 'engine.js', 'bgworker-web.js']: shutil.copy(f'{APPSRC}/{f}', o)
+    shutil.copytree(f'{APPSRC}/lib', f'{o}/lib')
+    shutil.copy(f'{APPSRC}/index-{app}.html', f'{o}/index.html')
     shutil.copy(f'{HERE}/desk-web.js', o)
     for f in ['index.html', 'app.js', 'bgworker-web.js']:
         p = f'{o}/{f}'; s = sub(open(p, encoding='utf-8').read())
         if f == 'index.html':
             s = re.sub(r'<meta name="claude:search"[^>]*>\n?', '', s)
             s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<link rel="icon" href="/icon.png">', 1)
+            # cada publicação muda o endereço dos scripts: ninguém fica com uma parte velha e outra nova
+            for js in ['desk-web.js', 'engine.js', 'app.js', 'lib/fonts.js']:
+                s = s.replace(f'<script src="{js}"></script>', f'<script src="{js}?v={VER}"></script>')
         assert 'cdnjs' not in s and 'unpkg' not in s and 'jsdelivr' not in s, (app, f)
         open(p, 'w', encoding='utf-8').write(s)
     ix = json.load(open(f'{o}/data/packs.json'))
@@ -46,6 +57,10 @@ shutil.copy(f'{HERE}/home.html', OUT + '/index.html')
 open(OUT + '/_headers', 'w').write('''/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
+/catalogo/*
+  Cache-Control: no-cache
+/lancamentos/*
+  Cache-Control: no-cache
 /ai/*
   Cache-Control: public, max-age=604800
 /lib/*
