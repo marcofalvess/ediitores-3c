@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editores 3C Automotive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.png">
+<style>
+  :root { --o: #ed6d1d; --o2: #ff8233; --o3: #c8550f; --k0: #09090a; --k2: #151518; --k3: #1c1c20; --t2: #c4c4cc; --t3: #8a8a94; --skew: -14deg; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--k0); color: #f2f2f4; font: 15px/1.5 'Segoe UI', system-ui, sans-serif; }
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; background: radial-gradient(1200px 500px at 50% -10%, rgba(237,109,29,.16), transparent 60%), var(--k0); }
+  .stripe { position: fixed; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--o) 0 40%, transparent 40% 41%, var(--o) 41% 43%, transparent 43%); }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 44px; }
+  header img { height: 46px; }
+  header .t { border-left: 1px solid rgba(255,255,255,.14); padding-left: 18px; font-style: italic; text-transform: uppercase; font-weight: 700; letter-spacing: .03em; font-size: 20px; line-height: 1.1; }
+  header .t small { display: block; color: var(--t3); font-size: 11px; letter-spacing: .24em; font-weight: 500; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 340px)); gap: 22px; justify-content: center; width: 100%; max-width: 760px; }
+  a.card { position: relative; display: block; padding: 28px 28px 24px; background: linear-gradient(180deg, var(--k3), var(--k2)); border: 1px solid rgba(255,255,255,.08); border-radius: 4px; color: inherit; text-decoration: none; overflow: hidden; transition: transform .15s, border-color .15s, box-shadow .15s; }
+  a.card::after { content: ''; position: absolute; right: -30px; top: 0; bottom: 0; width: 60px; background: var(--o); transform: skewX(var(--skew)); opacity: .9; transition: right .2s; }
+  a.card:hover { transform: translateY(-2px); border-color: rgba(237,109,29,.6); box-shadow: 0 16px 40px -16px rgba(237,109,29,.45); }
+  a.card:hover::after { right: -20px; }
+  .num { font-style: italic; font-weight: 800; color: var(--o); font-size: 13px; letter-spacing: .14em; }
+  h2 { margin: 6px 0 8px; font-style: italic; text-transform: uppercase; font-weight: 700; font-size: 26px; letter-spacing: .01em; }
+  p { margin: 0 40px 18px 0; color: var(--t2); font-size: 14px; }
+  .go { display: inline-block; position: relative; padding: 8px 20px; font-style: italic; text-transform: uppercase; font-weight: 700; font-size: 13px; letter-spacing: .04em; isolation: isolate; }
+  .go::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--o2), var(--o) 55%, var(--o3)); transform: skewX(var(--skew)); z-index: -1; border-radius: 2px; }
+  footer { margin-top: 44px; color: var(--t3); font-size: 12.5px; text-align: center; max-width: 560px; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header><img src="/logo.svg" alt="3C Automotive"><div class="t"><small>Ferramentas internas</small>Editores 3C</div></header>
+<div class="cards">
+  <a class="card" href="/catalogo/"><div class="num">01</div><h2>Catálogo</h2><p>Catálogo físico de peças: páginas em grade, itens com foto, código e aplicação, e PDF de impressão.</p><span class="go">Abrir editor</span></a>
+  <a class="card" href="/lancamentos/"><div class="num">02</div><h2>Lançamentos</h2><p>Catálogo de lançamentos: produtos novos por categoria, com foto, código e aplicação, e PDF.</p><span class="go">Abrir editor</span></a>
+</div>
+<footer>Use no Chrome ou no Edge do computador. Qualquer pessoa pode abrir e gerar PDF; para salvar alterações é pedida a senha da 3C.</footer>
+</body>
+</html>
